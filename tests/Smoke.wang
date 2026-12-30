@@ -1,0 +1,12 @@
+import "../src/Lib.wang" as WangJson;
+
+fn main() {
+    const doc = WangJson.Parse(r#"{"z":[1],"a":null}"#);
+    Assert(doc.Ok);
+    WangJson.Push(WangJson.Pointer(doc.Root, "/z"), WangJson.Number(2));
+    Assert(WangJson.HasPointer(doc.Root, "/a"));
+    Assert(!WangJson.Parse("[1,]").Ok);
+    const text = WangJson.Stringify(doc.Root);
+    AssertEq(text, r#"{"z":[1,2],"a":null}"#);
+    Io.Println(text);
+}

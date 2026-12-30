@@ -1,7 +1,7 @@
 [package]
 name = "wang-json"
 version = "0.1.1"
-entry = "src/lib.wang"
+entry = "src/Lib.wang"
 description = "Pure Wang JSON parser, serializer, value tree and JSON Pointer: reusable generic dependency for other libraries"
 authors = ["Neko"]
 

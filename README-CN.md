@@ -17,11 +17,11 @@
 
 ```toml
 [dependencies]
-json = { git = "https://github.com/neko233-com/wang-json", tag = "v0.1.1" }
+WangJson = { git = "https://github.com/neko233-com/wang-json", branch = "main" }
 ```
 
 ```wang
-import json;
+import WangJson;
 ```
 
 ## 测试
@@ -30,3 +30,7 @@ import json;
 wang test tests/Json.test.wang
 wang test --native tests/Json.test.wang
 ```
+
+## Canonical source / 规范源码
+
+The current main uses `WangJson` as the code-visible alias and `src/Lib.wang` as the exact entry. Keep the existing Git distribution identity and lock the reviewed commit. Historical tag v0.1.1 is unchanged and is not the canonical source receipt. Current CWANG=0 Mac primary development compiler b7c9c8a64b3e: strict source ownership clean, VM 7/7 and smoke actual, identical prior/current test-list JSON (SHA-256 2d40a6e6b4c2e9b4ee0bc28d45191134acba10b528b5c7d1246c12bf25e0d689). No native or production parser qualification claimed.

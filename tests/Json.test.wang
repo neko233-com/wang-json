@@ -1,110 +1,110 @@
-import "../src/lib.wang" as json;
+import "../src/Lib.wang" as WangJson;
 
 @Version("1")
 
 @Test
 fn parses_nested_objects_arrays_and_escapes(){
-    const d = json.Parse(r#"{"a":1,"b":[true,false,null,"x\ny"],"o":{"k":"v"}}"#);
+    const d = WangJson.Parse(r#"{"a":1,"b":[true,false,null,"x\ny"],"o":{"k":"v"}}"#);
     Assert(d.Ok);
-    AssertEq(json.KindOf(d.Root), "object");
-    AssertEq(json.AsInt(json.Get(d.Root, "a")), 1);
-    const arr = json.Get(d.Root, "b");
-    AssertEq(json.KindOf(arr), "array");
-    AssertEq(json.Len(arr), 4);
-    AssertEq(json.AsBool(json.At(arr, 0)), true);
-    AssertEq(json.AsBool(json.At(arr, 1)), false);
-    Assert(json.IsNull(json.At(arr, 2)));
-    AssertEq(json.AsString(json.At(arr, 3)), "x\ny");
-    AssertEq(json.AsString(json.Get(json.Get(d.Root, "o"), "k")), "v");
+    AssertEq(WangJson.KindOf(d.Root), "object");
+    AssertEq(WangJson.AsInt(WangJson.Get(d.Root, "a")), 1);
+    const arr = WangJson.Get(d.Root, "b");
+    AssertEq(WangJson.KindOf(arr), "array");
+    AssertEq(WangJson.Len(arr), 4);
+    AssertEq(WangJson.AsBool(WangJson.At(arr, 0)), true);
+    AssertEq(WangJson.AsBool(WangJson.At(arr, 1)), false);
+    Assert(WangJson.IsNull(WangJson.At(arr, 2)));
+    AssertEq(WangJson.AsString(WangJson.At(arr, 3)), "x\ny");
+    AssertEq(WangJson.AsString(WangJson.Get(WangJson.Get(d.Root, "o"), "k")), "v");
 }
 
 @Test
 fn stringify_roundtrip_and_constructors(){
-    const o = json.NewObject();
-    json.Set(o, "name", json.StringVal("hero"));
-    json.Set(o, "hp", json.Number(10));
-    const a = json.NewArray();
-    json.Push(a, o);
-    json.Push(a, json.BoolVal(true));
-    const text = json.Stringify(a);
+    const o = WangJson.NewObject();
+    WangJson.Set(o, "name", WangJson.StringVal("hero"));
+    WangJson.Set(o, "hp", WangJson.Number(10));
+    const a = WangJson.NewArray();
+    WangJson.Push(a, o);
+    WangJson.Push(a, WangJson.BoolVal(true));
+    const text = WangJson.Stringify(a);
     AssertEq(text, r#"[{"name":"hero","hp":10},true]"#);
-    const d = json.Parse(text);
+    const d = WangJson.Parse(text);
     Assert(d.Ok);
-    AssertEq(json.Stringify(d.Root), text);
-    AssertEq(json.Len(d.Root), 2);
-    AssertEq(json.AsString(json.Get(json.At(d.Root, 0), "name")), "hero");
-    Assert(json.HasKey(json.At(d.Root, 0), "hp"));
-    Assert(!json.HasKey(json.At(d.Root, 0), "missing"));
+    AssertEq(WangJson.Stringify(d.Root), text);
+    AssertEq(WangJson.Len(d.Root), 2);
+    AssertEq(WangJson.AsString(WangJson.Get(WangJson.At(d.Root, 0), "name")), "hero");
+    Assert(WangJson.HasKey(WangJson.At(d.Root, 0), "hp"));
+    Assert(!WangJson.HasKey(WangJson.At(d.Root, 0), "missing"));
 }
 
 @Test
 fn pointer_resolves_and_rejects_bad_paths(){
-    const d = json.Parse(r#"{"a":{"b":[10,20]},"x/y":5,"m~n":7}"#);
+    const d = WangJson.Parse(r#"{"a":{"b":[10,20]},"x/y":5,"m~n":7}"#);
     Assert(d.Ok);
-    AssertEq(json.AsInt(json.Pointer(d.Root, "/a/b/1")), 20);
-    AssertEq(json.AsInt(json.Pointer(d.Root, "/x~1y")), 5);
-    AssertEq(json.AsInt(json.Pointer(d.Root, "/m~0n")), 7);
-    Assert(json.HasPointer(d.Root, "/a/b/0"));
-    Assert(!json.HasPointer(d.Root, "/a/b/9"));
-    Assert(!json.HasPointer(d.Root, "a"));
-    AssertEq(json.KindOf(json.Pointer(d.Root, "/missing")), "null");
+    AssertEq(WangJson.AsInt(WangJson.Pointer(d.Root, "/a/b/1")), 20);
+    AssertEq(WangJson.AsInt(WangJson.Pointer(d.Root, "/x~1y")), 5);
+    AssertEq(WangJson.AsInt(WangJson.Pointer(d.Root, "/m~0n")), 7);
+    Assert(WangJson.HasPointer(d.Root, "/a/b/0"));
+    Assert(!WangJson.HasPointer(d.Root, "/a/b/9"));
+    Assert(!WangJson.HasPointer(d.Root, "a"));
+    AssertEq(WangJson.KindOf(WangJson.Pointer(d.Root, "/missing")), "null");
 }
 
 @Test
 fn rejects_malformed_documents(){
-    Assert(!json.Parse(r#""#).Ok);
-    Assert(!json.Parse(r#"{"#).Ok);
-    Assert(!json.Parse(r#"[1,]"#).Ok);
-    Assert(!json.Parse(r#"tru"#).Ok);
-    Assert(!json.Parse(r#"1 2"#).Ok);
-    Assert(!json.Parse(r#""abc"#).Ok);
-    Assert(!json.Parse(r#"1.5"#).Ok);
+    Assert(!WangJson.Parse(r#""#).Ok);
+    Assert(!WangJson.Parse(r#"{"#).Ok);
+    Assert(!WangJson.Parse(r#"[1,]"#).Ok);
+    Assert(!WangJson.Parse(r#"tru"#).Ok);
+    Assert(!WangJson.Parse(r#"1 2"#).Ok);
+    Assert(!WangJson.Parse(r#""abc"#).Ok);
+    Assert(!WangJson.Parse(r#"1.5"#).Ok);
 }
 
 @Test
 fn SharedContainersKeepIdentityAndOrder() {
-    const child = json.NewObject();
-    const list = json.NewArray();
-    const root = json.NewObject();
-    json.Set(root, "z", list);
-    json.Set(root, "a", child);
-    json.Push(list, child);
-    json.Set(child, "z", json.Number(1));
-    json.Set(json.At(json.Get(root, "z"), 0), "a", json.Number(2));
-    json.Set(json.Pointer(root, "/a"), "z", json.Number(3));
-    json.Push(json.Pointer(root, "/z"), json.Null());
-    json.Set(json.Pointer(root, ""), "b", json.BoolVal(false));
-    AssertEq(json.Stringify(root), r#"{"z":[{"z":3,"a":2},null],"a":{"z":3,"a":2},"b":false}"#);
-    AssertEq(json.Keys(child)[0], "z");
-    AssertEq(json.Len(list), 2);
-    AssertEq(json.Len(child), 2);
+    const child = WangJson.NewObject();
+    const list = WangJson.NewArray();
+    const root = WangJson.NewObject();
+    WangJson.Set(root, "z", list);
+    WangJson.Set(root, "a", child);
+    WangJson.Push(list, child);
+    WangJson.Set(child, "z", WangJson.Number(1));
+    WangJson.Set(WangJson.At(WangJson.Get(root, "z"), 0), "a", WangJson.Number(2));
+    WangJson.Set(WangJson.Pointer(root, "/a"), "z", WangJson.Number(3));
+    WangJson.Push(WangJson.Pointer(root, "/z"), WangJson.Null());
+    WangJson.Set(WangJson.Pointer(root, ""), "b", WangJson.BoolVal(false));
+    AssertEq(WangJson.Stringify(root), r#"{"z":[{"z":3,"a":2},null],"a":{"z":3,"a":2},"b":false}"#);
+    AssertEq(WangJson.Keys(child)[0], "z");
+    AssertEq(WangJson.Len(list), 2);
+    AssertEq(WangJson.Len(child), 2);
 }
 
 @Test
 fn ParsedAliasesSurviveReplacement() {
-    const doc = json.Parse(r#"{"a":[1],"b":null,"a":[2]}"#);
+    const doc = WangJson.Parse(r#"{"a":[1],"b":null,"a":[2]}"#);
     Assert(doc.Ok);
-    const list = json.Get(doc.Root, "a");
-    json.Push(list, json.Number(3));
-    AssertEq(json.Stringify(doc.Root), r#"{"a":[2,3],"b":null}"#);
-    json.Set(doc.Root, "a", json.Null());
-    AssertEq(json.Stringify(list), "[2,3]");
-    Assert(json.HasPointer(doc.Root, "/b"));
-    Assert(json.IsNull(json.At(list, -1)));
-    Assert(json.IsNull(json.At(list, 2)));
+    const list = WangJson.Get(doc.Root, "a");
+    WangJson.Push(list, WangJson.Number(3));
+    AssertEq(WangJson.Stringify(doc.Root), r#"{"a":[2,3],"b":null}"#);
+    WangJson.Set(doc.Root, "a", WangJson.Null());
+    AssertEq(WangJson.Stringify(list), "[2,3]");
+    Assert(WangJson.HasPointer(doc.Root, "/b"));
+    Assert(WangJson.IsNull(WangJson.At(list, -1)));
+    Assert(WangJson.IsNull(WangJson.At(list, 2)));
 }
 
 @Test
 fn RejectsMalformedPointerTokens() {
-    const doc = json.Parse(r#"{"a":[42],"~2":1}"#);
+    const doc = WangJson.Parse(r#"{"a":[42],"~2":1}"#);
     Assert(doc.Ok);
-    Assert(!json.HasPointer(doc.Root, "/a/bad"));
-    Assert(!json.HasPointer(doc.Root, "/a/00"));
-    Assert(!json.HasPointer(doc.Root, "/a/"));
-    Assert(!json.HasPointer(doc.Root, "/a/+0"));
-    Assert(!json.HasPointer(doc.Root, "/a/9223372036854775808"));
-    Assert(!json.HasPointer(doc.Root, "/~2"));
-    Assert(json.IsNull(json.Pointer(doc.Root, "/a/00")));
-    Assert(json.IsNull(json.Pointer(doc.Root, "/~2")));
-    AssertEq(json.AsInt(json.Pointer(doc.Root, "/~02")), 1);
+    Assert(!WangJson.HasPointer(doc.Root, "/a/bad"));
+    Assert(!WangJson.HasPointer(doc.Root, "/a/00"));
+    Assert(!WangJson.HasPointer(doc.Root, "/a/"));
+    Assert(!WangJson.HasPointer(doc.Root, "/a/+0"));
+    Assert(!WangJson.HasPointer(doc.Root, "/a/9223372036854775808"));
+    Assert(!WangJson.HasPointer(doc.Root, "/~2"));
+    Assert(WangJson.IsNull(WangJson.Pointer(doc.Root, "/a/00")));
+    Assert(WangJson.IsNull(WangJson.Pointer(doc.Root, "/~2")));
+    AssertEq(WangJson.AsInt(WangJson.Pointer(doc.Root, "/~02")), 1);
 }
